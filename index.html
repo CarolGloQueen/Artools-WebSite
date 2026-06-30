@@ -1,490 +1,888 @@
 <!DOCTYPE html>
 <html lang="pt-BR" class="scroll-smooth">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Aura Pen — Precisão Absoluta</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aura Pen Pro — A Caneta Mais Tecnológica do Mundo</title>
 
-  <!-- Google Fonts: Inter -->
+  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Iconify -->
+  <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
 
-  <!-- Tailwind CSS via CDN -->
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
-          colors: {
-            bg: '#F5F5F0',
-            'bg-alt': '#EAEAE5',
-            surface: '#FFFFFF',
-            ink: '#1C1C1C',
-            'ink-muted': '#8A8A80',
-            'ink-faint': '#C8C8C0',
-            border: '#D8D8D2',
-          },
           fontFamily: {
             sans: ['Inter', 'sans-serif'],
-            mono: ['"Courier New"', 'Courier', 'monospace'],
+            mono: ['Courier New', 'monospace'],
+          },
+          colors: {
+            aura: {
+              bg: '#F5F5F0',
+              bgAlt: '#EAEAE5',
+              ink: '#1C1C1C',
+              inkMuted: '#8A8A80',
+              border: '#D8D8D2'
+            }
           }
         }
       }
     }
   </script>
 
-  <!-- Internal CSS based on Design System -->
   <style>
+    /* Design System Core Variables */
     :root {
       --color-bg: #F5F5F0;
       --color-bg-alt: #EAEAE5;
       --color-surface: #FFFFFF;
       --color-ink: #1C1C1C;
       --color-ink-muted: #8A8A80;
-      --color-ink-faint: #C8C8C0;
       --color-border: #D8D8D2;
       --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-      --ease-elastic: cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    body { 
+      font-family: "Inter", sans-serif; 
+      background-color: var(--color-bg); 
+      color: var(--color-ink); 
+      overflow-x: hidden; 
     }
 
-    body {
-      background-color: var(--color-bg);
-      color: var(--color-ink);
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
+    /* Typographic Utilities */
+    .text-outline { 
+      -webkit-text-stroke: 1.5px #1C1C1C; 
+      color: transparent; 
     }
 
-    /* TYPOGRAPHY */
-    .text-outline {
-      -webkit-text-stroke: 1.5px var(--color-ink);
-      color: transparent;
+    /* Reveal Animations with Blur (Requested) */
+    .text-reveal-wrapper { 
+      overflow: hidden; 
+      display: inline-block; 
+      vertical-align: bottom; 
+    }
+    .text-reveal-content { 
+      transform: translateY(110%); 
+      opacity: 0; 
+      filter: blur(12px);
+      transition: transform 1.2s var(--ease-out), opacity 1.2s ease, filter 1.2s ease; 
+      display: block; 
+    }
+    .reveal-active .text-reveal-content { 
+      transform: translateY(0); 
+      opacity: 1; 
+      filter: blur(0);
     }
 
-    /* BUTTONS */
-    .btn-primary {
-      position: relative;
-      overflow: hidden;
-      background: var(--color-ink);
-      color: #fff;
-      padding: 0.875rem 2rem;
-      font-size: 0.875rem;
-      font-weight: 500;
-      letter-spacing: 0.02em;
-      border-radius: 0.375rem;
-      border: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      cursor: pointer;
-      transition: background 0.3s, transform 0.3s var(--ease-out), box-shadow 0.3s;
+    .reveal { 
+      opacity: 0; 
+      transform: translateY(2rem); 
+      filter: blur(12px);
+      transition: all 1s var(--ease-out); 
     }
-    .btn-primary::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: -100%;
-      width: 60%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
-      transform: skewX(-20deg);
-    }
-    .btn-primary:hover {
-      background: #333;
-      transform: translateY(-2px);
-      box-shadow: 0 10px 30px rgba(28,28,28,0.2);
-    }
-    .btn-primary:hover::after {
-      animation: shimmer 0.6s ease forwards;
+    .reveal.active { 
+      opacity: 1; 
+      transform: translateY(0); 
+      filter: blur(0);
     }
 
-    .btn-outline {
-      position: relative;
-      overflow: hidden;
-      background: transparent;
-      border: 1.5px solid var(--color-ink);
-      color: var(--color-ink);
-      padding: 0.875rem 2rem;
-      font-size: 0.875rem;
-      font-weight: 500;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      cursor: pointer;
-      transition: all 0.4s var(--ease-out);
-    }
-    .btn-outline:hover {
-      background: var(--color-ink);
-      color: #fff;
-      transform: translateY(-2px);
-      box-shadow: 0 10px 30px rgba(28,28,28,0.15);
-    }
+    .delay-100 { transition-delay: 0.1s; }
+    .delay-200 { transition-delay: 0.2s; }
+    .delay-300 { transition-delay: 0.3s; }
+    .delay-400 { transition-delay: 0.4s; }
+    .delay-500 { transition-delay: 0.5s; }
+    .delay-600 { transition-delay: 0.6s; }
+    .delay-700 { transition-delay: 0.7s; }
 
-    @keyframes shimmer {
-      from { left: -100%; }
-      to { left: 220%; }
+    /* Button Components */
+    .btn-primary { 
+      position: relative; 
+      overflow: hidden; 
+      background: #1C1C1C; 
+      color: #fff; 
+      padding: 0.875rem 2rem; /* Mais gordinho */
+      font-size: 0.875rem; 
+      font-weight: 500; 
+      letter-spacing: 0.02em; 
+      border-radius: 999px; /* Arredondado igual ao design system */
+      border: none; 
+      display: inline-flex; 
+      align-items: center; 
+      gap: 0.5rem; 
+      cursor: pointer; 
+      transition: background 0.3s, transform 0.3s var(--ease-out), box-shadow 0.3s; 
     }
+    .btn-primary::after { 
+      content: ""; 
+      position: absolute; 
+      top: 0; 
+      left: -100%; 
+      width: 60%; 
+      height: 100%; 
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent); 
+      transform: skewX(-20deg); 
+    }
+    .btn-primary:hover { 
+      background: #333; 
+      transform: translateY(-2px); 
+      box-shadow: 0 10px 30px rgba(28,28,28,0.2); 
+    }
+    .btn-primary:hover::after { 
+      animation: shimmer 0.6s ease forwards; 
+    }
+    .btn-primary:focus-visible {
+      outline: 2px solid #1C1C1C;
+      outline-offset: 2px;
+    }
+    @keyframes shimmer { from { left: -100%; } to { left: 220%; } }
 
-    /* ACCESSIBILITY */
-    button:focus-visible, a:focus-visible {
-      outline: 2px solid var(--color-ink);
+    .btn-outline { 
+      position: relative; 
+      overflow: hidden; 
+      background: transparent; 
+      border: 1.5px solid #1C1C1C; 
+      color: #1C1C1C; 
+      padding: 0.875rem 2rem; /* Mais gordinho, alinhado com o primary */
+      font-size: 0.875rem; 
+      font-weight: 500; 
+      letter-spacing: 0.05em; 
+      text-transform: uppercase; 
+      border-radius: 999px; 
+      display: inline-flex; 
+      align-items: center; 
+      gap: 0.5rem; 
+      cursor: pointer; 
+      transition: all 0.4s var(--ease-out); 
+    }
+    .btn-outline:hover { 
+      background: #1C1C1C; 
+      color: #fff; 
+      transform: translateY(-2px); 
+      box-shadow: 0 10px 30px rgba(28,28,28,0.15); 
+    }
+    .btn-outline:focus-visible {
+      outline: 2px solid #1C1C1C;
       outline-offset: 2px;
     }
 
-    /* BACKGROUNDS */
-    .bg-grid {
-      background-image: linear-gradient(to right, rgba(28,28,28,0.05) 1px, transparent 1px),
-                        linear-gradient(to bottom, rgba(28,28,28,0.05) 1px, transparent 1px);
-      background-size: 64px 64px;
+    .btn-icon { 
+      width: 44px; 
+      height: 44px; 
+      border-radius: 50%; 
+      border: 1.5px solid #D0D0C8; 
+      background: transparent; 
+      color: #1C1C1C; 
+      display: inline-flex; 
+      align-items: center; 
+      justify-content: center; 
+      cursor: pointer; 
+      transition: all 0.35s var(--ease-out); 
+    }
+    .btn-icon:hover { 
+      background: #1C1C1C; 
+      border-color: #1C1C1C; 
+      color: #fff; 
+      transform: rotate(45deg); 
+    }
+    .btn-icon:focus-visible {
+      outline: 2px solid #1C1C1C;
+      outline-offset: 2px;
     }
 
-    /* SCROLLBAR */
-    ::-webkit-scrollbar { width: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: var(--color-ink-faint); border-radius: 3px; }
+    /* Badges */
+    .badge { 
+      display: inline-flex; 
+      align-items: center; 
+      gap: 0.375rem; 
+      padding: 0.25rem 0.75rem; 
+      border-radius: 999px; 
+      font-size: 0.75rem; 
+      font-weight: 500; 
+      letter-spacing: 0.04em; 
+    }
+    .badge-outline { 
+      border: 1px solid #D0D0C8; 
+      color: #666660; 
+    }
+    .badge-dot::before { 
+      content: ""; 
+      width: 6px; 
+      height: 6px; 
+      border-radius: 50%; 
+      background: currentColor; 
+      animation: pulseDot 2s ease-in-out infinite; 
+    }
+    @keyframes pulseDot { 
+      0%, 100% { transform: scale(1); opacity: 1; } 
+      50% { transform: scale(1.5); opacity: 0.6; } 
+    }
 
-    /* VIDEO LOADING STATE */
-    .video-overlay {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 5;
-      transition: opacity 0.8s var(--ease-out);
-      pointer-events: none;
+    /* Visual Background Elements */
+    .bg-grid { 
+      background-image: linear-gradient(to right, rgba(190,185,175,0.25) 1px, transparent 1px), 
+                        linear-gradient(to bottom, rgba(190,185,175,0.25) 1px, transparent 1px); 
+      background-size: 64px 64px; 
     }
-    .video-overlay.loaded {
-      opacity: 0;
+
+    /* Loader */
+    .loader-spin { 
+      width: 32px; 
+      height: 32px; 
+      border: 2px solid rgba(28,28,28,0.1); 
+      border-top-color: #1C1C1C; 
+      border-radius: 50%; 
+      animation: spin 1s linear infinite; 
     }
-    .spinner {
-      width: 24px;
-      height: 24px;
-      border: 2px solid var(--color-border);
-      border-top-color: var(--color-ink);
-      border-radius: 50%;
-      animation: spin 1s linear infinite;
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Seção 2: Layout Claro e Flutuação */
+    .float-anim {
+      animation: float 6s ease-in-out infinite;
     }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
+    .float-anim-delayed {
+      animation: float 6s ease-in-out infinite;
+      animation-delay: 3s;
+    }
+    @keyframes float {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+      100% { transform: translateY(0px); }
     }
   </style>
 </head>
-<body>
+<body class="antialiased selection:bg-aura-ink selection:text-white">
 
-  <!-- HERO SCROLL CONTAINER -->
-  <div class="hero-container relative w-full h-[400vh]">
+  <!-- Minimalist Header -->
+  <header class="fixed top-0 left-0 right-0 z-50 px-6 md:px-10 py-5 flex justify-between items-center bg-aura-bg/80 backdrop-blur-md border-b border-aura-border/40 transition-all duration-500">
+    <div class="flex items-center gap-2 cursor-pointer group" tabindex="0" aria-label="Home">
+      <iconify-icon icon="solar:pen-new-square-linear" class="text-2xl group-hover:rotate-12 transition-transform duration-500"></iconify-icon>
+      <span class="font-bold tracking-tighter text-lg">AURA PEN</span>
+    </div>
     
-    <!-- STICKY VIEWPORT -->
-    <div class="hero-sticky sticky top-0 left-0 w-full h-screen overflow-hidden flex flex-col justify-between">
+    <nav class="hidden md:flex items-center gap-10">
+      <a href="#" class="text-xs font-mono uppercase tracking-widest text-aura-inkMuted hover:text-aura-ink transition-colors focus-visible:outline-aura-ink">A Tecnologia</a>
+      <a href="#" class="text-xs font-mono uppercase tracking-widest text-aura-inkMuted hover:text-aura-ink transition-colors focus-visible:outline-aura-ink">O Design</a>
+      <a href="#" class="text-xs font-mono uppercase tracking-widest text-aura-inkMuted hover:text-aura-ink transition-colors focus-visible:outline-aura-ink">Especificações</a>
+    </nav>
+    
+    <div class="flex items-center gap-6">
+      <button class="text-xs font-medium tracking-widest uppercase hidden md:block hover:text-aura-inkMuted transition-colors focus-visible:outline-aura-ink">Entrar</button>
+      <button class="btn-icon" aria-label="Carrinho">
+        <iconify-icon icon="solar:bag-3-linear"></iconify-icon>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Scroll Scrub Section -->
+    <section id="hero-scroll" class="relative h-[400vh] bg-aura-bg">
       
-      <!-- Subtle Grid Texture -->
-      <div class="absolute inset-0 bg-grid pointer-events-none z-0"></div>
-      
-      <!-- Central Soft Glow for depth -->
-      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] md:w-[900px] md:h-[900px] bg-white opacity-50 rounded-full blur-[120px] pointer-events-none z-0"></div>
-
-      <!-- HEADER -->
-      <header class="absolute top-0 left-0 w-full z-50 px-6 py-6 md:px-12 flex justify-between items-center">
-        <!-- Logo -->
-        <a href="#" class="nav-item flex items-center gap-2 cursor-pointer group" aria-label="Home">
-          <i data-lucide="infinity" class="w-6 h-6 text-ink group-hover:rotate-180 transition-transform duration-700"></i>
-          <span class="font-bold tracking-tighter text-lg">AURA</span>
-        </a>
-
-        <!-- Desktop Navigation -->
-        <nav class="hidden md:flex items-center gap-10">
-          <a href="#" class="nav-item text-xs font-mono tracking-widest uppercase text-ink-muted hover:text-ink transition-colors">A Caneta</a>
-          <a href="#" class="nav-item text-xs font-mono tracking-widest uppercase text-ink-muted hover:text-ink transition-colors">Design</a>
-          <a href="#" class="nav-item text-xs font-mono tracking-widest uppercase text-ink-muted hover:text-ink transition-colors">Tecnologia</a>
-        </nav>
-
-        <!-- Right Controls -->
-        <div class="nav-item flex items-center gap-6">
-          <span class="hidden md:block text-xs font-mono tracking-widest uppercase text-ink-muted">Edição Limitada</span>
-          <button class="w-10 h-10 border-[1.5px] border-border rounded-full flex items-center justify-center hover:bg-ink hover:text-white hover:border-ink transition-all duration-300" aria-label="Menu">
-            <i data-lucide="menu" class="w-4 h-4"></i>
-          </button>
-        </div>
-      </header>
-
-      <!-- MAIN LAYOUT -->
-      <main class="relative z-10 w-full max-w-[1400px] mx-auto h-full px-6 md:px-12 flex items-center">
+      <!-- Sticky Content Wrapper -->
+      <div class="sticky top-0 h-screen w-full overflow-hidden flex items-center pt-16 md:pt-0">
         
-        <!-- Left: Text Content -->
-        <div class="hero-text-block w-full md:w-5/12 z-20 mt-32 md:mt-0 relative">
-          
-          <!-- Badge -->
-          <div class="hud-element flex items-center gap-3 mb-6 md:mb-8">
-            <span class="inline-flex items-center gap-2 px-3 py-1 bg-surface border border-border rounded-full text-[10px] font-mono uppercase tracking-widest text-ink shadow-sm">
-              <span class="w-1.5 h-1.5 bg-ink rounded-full animate-pulse"></span>
-              Série Prime
-            </span>
-            <div class="h-px w-8 bg-border hidden sm:block"></div>
-            <span class="text-[10px] sm:text-xs font-mono uppercase tracking-widest text-ink-muted">v2.0 · 2026</span>
-          </div>
-
-          <!-- Main Title -->
-          <h1 class="hero-title font-semibold tracking-tighter leading-[0.88] mb-6 text-[3.5rem] sm:text-[4.5rem] md:text-[5.5rem] lg:text-[6.5rem]">
-            <span class="block text-ink">Precisão</span>
-            <span class="block text-outline">Absoluta.</span>
-          </h1>
-
-          <!-- Description -->
-          <p class="hero-desc text-ink-muted text-base md:text-lg max-w-md leading-relaxed mb-10">
-            A caneta mais tecnológica do mundo. Precisão absoluta em cada traço. Criada para visionários, designers, estrategistas e mentes que transformam ideias em realidade.
-          </p>
-
-          <!-- CTAs -->
-          <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-            <button class="btn-anim btn-primary">
-              Comprar agora
-              <i data-lucide="shopping-bag" class="w-4 h-4"></i>
-            </button>
-            <button class="btn-anim btn-outline group">
-              Explorar
-              <i data-lucide="arrow-down" class="w-4 h-4 group-hover:translate-y-1 transition-transform"></i>
-            </button>
-          </div>
-        </div>
-
-        <!-- Center/Right: Scrub Video Product -->
-        <div class="absolute right-0 top-1/2 -translate-y-1/2 w-full md:w-[60%] lg:w-[65%] h-[50vh] md:h-[90vh] z-10 flex justify-center items-center pointer-events-none mt-24 md:mt-0">
-          
-          <!-- Loading State -->
-          <div class="video-overlay" id="video-loader">
-            <div class="spinner"></div>
-          </div>
-
-          <!-- Video Element -->
-          <video 
-            id="product-video"
-            class="w-full h-full object-contain mix-blend-darken drop-shadow-2xl opacity-0 transition-opacity duration-1000" 
-            src="@assets/raw_files/video2.mp4" 
-            muted 
-            playsinline 
-            preload="auto">
+          <!-- Fullscreen Video Background (Hardware Accelerated) -->
+        <div class="absolute inset-0 w-full h-full z-0 bg-aura-bg flex items-center justify-center overflow-hidden pointer-events-none">
+          <!-- Vídeo Restaurado para o DOM com GPU Texture Force -->
+          <video id="hero-video" class="w-full h-full object-cover object-top" muted playsinline preload="auto" disablePictureInPicture style="will-change: opacity, transform;">
+            <source src="assets/videos/Video2.mp4?v=opt7" type="video/mp4">
           </video>
           
-          <!-- Error Fallback -->
-          <div id="video-fallback" class="hidden absolute flex-col items-center justify-center text-ink-muted font-mono text-xs text-center z-20">
-            <i data-lucide="video-off" class="w-6 h-6 mb-2"></i>
-            <span>Preview visual indisponível</span>
+          <!-- Gradient Overlay for Contrast & Readability -->
+          <!-- Gradientes suavizados para não matar as cores reais do vídeo.
+               Antes eles iam de 'bg-aura-bg' (100% opaco) até transparente.
+               Agora eles usam uma versão muito mais translúcida. -->
+          <div class="absolute inset-0 bg-gradient-to-r from-aura-bg/60 via-transparent to-aura-bg/20 pointer-events-none"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-aura-bg/80 via-transparent to-transparent pointer-events-none"></div>
+          
+          <!-- Loader -->
+          <div id="video-loader" class="absolute inset-0 bg-aura-bg flex items-center justify-center z-20 transition-opacity duration-700">
+            <div class="flex flex-col items-center gap-4">
+              <div class="loader-spin"></div>
+              <span class="text-[10px] font-mono tracking-widest text-aura-inkMuted uppercase">Carregando Mídia...</span>
+            </div>
           </div>
         </div>
 
-      </main>
+        <!-- Background Decor -->
+        <!-- Glow removido aqui pois filter:blur() rodando em cima de um vídeo dinâmico destrói a performance da GPU -->
+        <div class="absolute inset-0 bg-grid opacity-20 pointer-events-none z-10" style="will-change: transform; transform: translateZ(0);"></div>
 
-      <!-- Right HUD Details (Desktop) -->
-      <aside class="hidden md:flex absolute right-12 top-1/2 -translate-y-1/2 h-[55vh] flex-col justify-between items-end text-[10px] font-mono tracking-widest text-ink-muted z-20 pointer-events-none">
-        
-        <!-- Top Tech Spec -->
-        <div class="hud-element flex flex-col items-end gap-2">
-          <span class="border-b border-border pb-1 text-ink">SYS.READY</span>
-          <span>0.5MM TIP</span>
-          <span>AEROSPACE AL</span>
-        </div>
+        <!-- Main Grid Layout (Foreground) -->
+        <div class="w-full max-w-[1440px] mx-auto px-6 md:px-10 lg:px-14 grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 relative z-20 h-full pointer-events-none pt-24 md:pt-32">
+          
+          <!-- Left Content: Typography & CTAs -->
+          <div id="hero-text-block" class="col-span-1 md:col-span-8 lg:col-span-6 flex flex-col justify-center h-full pb-32 md:pb-0 pointer-events-auto">
+            
+            <div class="flex items-center gap-4 mb-6 reveal">
+              <span class="badge badge-outline badge-dot bg-aura-bg/50 backdrop-blur-sm">Premium Edition</span>
+              <div class="h-px w-12 bg-aura-ink/20"></div>
+              <span class="text-[10px] font-mono uppercase tracking-widest text-aura-inkMuted">Lote 01 / 2026</span>
+            </div>
 
-        <!-- Scroll Progress Tracker -->
-        <div class="hud-element flex items-center gap-4 my-8 origin-right rotate-90 translate-x-[45px]">
-          <span class="uppercase">Scroll</span>
-          <div class="w-24 h-[1px] bg-border relative overflow-hidden">
-            <div id="scroll-progress-bar" class="absolute top-0 left-0 h-full bg-ink w-0"></div>
+            <h1 class="font-semibold tracking-tighter leading-[0.88] mb-8 text-aura-ink" style="font-size: clamp(3.5rem, 7vw, 7rem);">
+              <span class="text-reveal-wrapper"><span class="text-reveal-content">Precisão</span></span><br/>
+              <span class="text-reveal-wrapper"><span class="text-reveal-content delay-100">absoluta.</span></span><br/>
+              <span class="text-reveal-wrapper"><span class="text-reveal-content delay-200 text-outline">Sem limites.</span></span>
+            </h1>
+
+            <p class="text-base md:text-lg text-aura-ink font-light leading-relaxed mb-10 max-w-md reveal delay-300 drop-shadow-sm">
+              A caneta mais tecnológica do mundo. Criada para visionários, designers e mentes brilhantes que transformam ideias abstratas em realidade.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-4 reveal delay-400">
+              <button class="btn-primary shadow-xl shadow-black/10">
+                Comprar agora
+                <iconify-icon icon="solar:arrow-right-linear" class="text-lg"></iconify-icon>
+              </button>
+              <button class="btn-outline group bg-aura-bg/30 backdrop-blur-md" onclick="window.scrollTo({top: window.innerHeight * 0.8, behavior: 'smooth'})">
+                Explorar
+                <iconify-icon icon="solar:arrow-down-linear" class="text-lg group-hover:translate-y-1 transition-transform"></iconify-icon>
+              </button>
+            </div>
+            
+            <!-- Bottom HUD decor -->
+            <div class="absolute bottom-10 left-6 lg:left-14 flex items-center gap-3 opacity-60 reveal delay-500">
+              <iconify-icon icon="solar:crosshair-linear" class="text-xl"></iconify-icon>
+              <span class="text-[10px] font-mono tracking-widest uppercase text-aura-ink">SYS.RDY // <span class="hud-random">99.99</span>%</span>
+            </div>
           </div>
-          <span class="uppercase">Explore</span>
-        </div>
 
-        <!-- Bottom Tech Spec -->
-        <div class="hud-element flex flex-col items-end gap-2 text-right">
-          <span>WEIGHT: 42G</span>
-          <span>BALANCED</span>
-          <span class="border-t border-border pt-1 mt-1 text-ink">AXIS-Y</span>
-        </div>
+          <!-- Far Right: Technical Metrics -->
+          <div id="hero-metrics-block" class="hidden lg:flex lg:col-span-6 flex-col justify-center items-end relative h-full pointer-events-auto">
+            
+            <!-- Scroll Progress Track -->
+            <div class="absolute top-[20%] right-0 w-px h-[60vh] bg-aura-ink/10 overflow-hidden">
+              <div id="scroll-progress" class="w-full bg-aura-ink h-0 transition-all duration-75"></div>
+            </div>
 
-      </aside>
-      
-      <!-- Bottom HUD Details (Mobile) -->
-      <div class="md:hidden absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-ink-muted hud-element pointer-events-none z-20">
-        <span class="text-[10px] font-mono tracking-widest uppercase">Scroll to explore</span>
-        <div class="w-[1px] h-10 bg-border relative overflow-hidden">
-          <div id="scroll-progress-bar-mobile" class="absolute top-0 left-0 w-full bg-ink h-0"></div>
+            <div class="flex flex-col gap-14 mr-10 w-full items-end">
+              <div class="reveal delay-200 text-right">
+                <span class="text-[10px] font-mono uppercase tracking-widest text-aura-ink/60 block mb-1">Peso Total</span>
+                <span class="text-2xl font-medium text-aura-ink tracking-tight">24<span class="text-sm text-aura-ink/60 font-normal ml-1">g</span></span>
+              </div>
+              
+              <div class="reveal delay-300 text-right">
+                <span class="text-[10px] font-mono uppercase tracking-widest text-aura-ink/60 block mb-1">Latência</span>
+                <span class="text-2xl font-medium text-aura-ink tracking-tight">9<span class="text-sm text-aura-ink/60 font-normal ml-1">ms</span></span>
+              </div>
+              
+              <div class="reveal delay-400 text-right">
+                <span class="text-[10px] font-mono uppercase tracking-widest text-aura-ink/60 block mb-1">Sensibilidade</span>
+                <span class="text-2xl font-medium text-aura-ink tracking-tight">4096<span class="text-sm text-aura-ink/60 font-normal ml-1 border-t border-aura-ink/10 pt-1 mt-1 block">níveis</span></span>
+              </div>
+            </div>
+            
+            <!-- Decor Spinner -->
+            <div class="absolute bottom-10 right-8 opacity-30 animate-[spin_12s_linear_infinite]">
+              <svg width="48" height="48" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="48" fill="none" stroke="#1C1C1C" stroke-width="1.5" stroke-dasharray="4 8" />
+                <path d="M50 20 L50 80 M20 50 L80 50" stroke="#1C1C1C" stroke-width="1.5" />
+              </svg>
+            </div>
+
+          </div>
+
         </div>
       </div>
+    </section>
 
-    </div>
-  </div>
+    <!-- ========================================================================= -->
+    <!-- SECTION 2: TECH SPECS (LIGHT MODE - DESIGN SYSTEM) -->
+    <!-- ========================================================================= -->
+    <section id="tech-section" class="relative bg-aura-bg text-aura-ink py-32 md:py-48 overflow-hidden z-30 border-t border-aura-border/20">
+      
+      <!-- Light Grid Background from DS -->
+      <div class="absolute inset-0 bg-grid opacity-30 pointer-events-none"></div>
 
-  <!-- EXTERNAL LIBRARIES -->
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- Lenis (Smooth Scrolling) -->
-  <script src="https://unpkg.com/@studio-freight/lenis@1.0.33/dist/lenis.min.js"></script>
-  <!-- GSAP & ScrollTrigger -->
+      <div class="max-w-[1440px] mx-auto px-6 md:px-10 lg:px-14 relative z-10">
+        
+        <!-- Section Header -->
+        <div class="max-w-3xl mb-20 md:mb-32 tech-header-reveal relative">
+          <!-- Crosshairs decor -->
+          <div class="absolute -top-10 -left-10 text-aura-border opacity-50"><iconify-icon icon="ph:plus-light"></iconify-icon></div>
+          <span class="sec-num block mb-4 text-aura-inkMuted">02 / Tech Specs</span>
+          <h2 class="text-5xl md:text-7xl font-semibold tracking-tighter mb-6 leading-[0.9]">
+            <span class="text-reveal-wrapper"><span class="text-reveal-content">Arquitetura</span></span><br/>
+            <span class="text-reveal-wrapper"><span class="text-reveal-content delay-100 text-outline-ghost">Molecular.</span></span>
+          </h2>
+          <p class="text-lg md:text-xl text-aura-inkMuted font-light leading-relaxed max-w-2xl reveal delay-200">
+            Nossa tecnologia proprietária sincroniza seu fluxo de pensamento diretamente para o papel. Construída a partir de materiais de grau aeroespacial e calibrada com precisão absoluta.
+          </p>
+        </div>
+
+        <!-- Content Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-20 items-center">
+          
+          <!-- Left Visual: Pen Photo & HUD -->
+          <div class="lg:col-span-7 tech-visual-reveal relative">
+            <!-- Flashlight hover effect directly from DS -->
+            <div class="flash-card relative w-full aspect-[4/3] md:aspect-video rounded-2xl overflow-hidden border border-aura-border bg-white shadow-sm hover:shadow-2xl transition-shadow duration-700 p-8 flex items-center justify-center group cursor-crosshair">
+              
+              <!-- Background Animated Gradient (subtle) -->
+              <div class="absolute inset-0 bg-gradient-to-br from-[#F5F5F0] via-white to-[#EAEAE5] opacity-50"></div>
+              
+              <!-- Animated Tech Rings (HUD Light Mode) -->
+              <div class="absolute inset-0 flex items-center justify-center opacity-30 pointer-events-none">
+                <div class="w-[300px] h-[300px] border border-aura-border rounded-full absolute group-hover:scale-110 transition-transform duration-1000 ease-out"></div>
+                <!-- Dashed rotating ring -->
+                <div class="w-[450px] h-[450px] border border-dashed border-aura-border/60 rounded-full absolute animate-[spin_30s_linear_infinite]"></div>
+                <!-- Core highlight -->
+                <div class="w-32 h-32 bg-white rounded-full blur-3xl"></div>
+                <!-- Pulse dot -->
+                <div class="absolute top-1/4 right-1/4 w-1.5 h-1.5 bg-aura-ink rounded-full animate-pulse"></div>
+              </div>
+              
+              <!-- Label -->
+              <div class="absolute top-6 right-6 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-100">
+                <span class="badge badge-dot badge-outline bg-white/50 backdrop-blur-sm">SYS.02 // ARCH</span>
+              </div>
+
+              <!-- Imagem Principal da Caneta -->
+              <img src="assets/images/aura-pen-premium-render.png" alt="Aura Pen Render" class="w-full max-w-sm h-auto object-contain rounded-xl group-hover:scale-105 group-hover:-translate-y-2 transition-all duration-1000 ease-out relative z-10 drop-shadow-2xl">
+              
+              <!-- Badges Flutuantes (Light Mode) -->
+              <div class="absolute top-10 left-10 w-12 h-12 rounded-xl border border-aura-border bg-white/90 backdrop-blur-md flex items-center justify-center float-anim shadow-sm group-hover:shadow-lg transition-shadow duration-500">
+                <iconify-icon icon="solar:cpu-bold-duotone" class="text-xl text-aura-ink"></iconify-icon>
+              </div>
+              <div class="absolute bottom-16 right-10 w-12 h-12 rounded-xl border border-aura-border bg-white/90 backdrop-blur-md flex items-center justify-center float-anim-delayed shadow-sm group-hover:shadow-lg transition-shadow duration-500">
+                <iconify-icon icon="solar:shield-check-bold-duotone" class="text-xl text-aura-ink"></iconify-icon>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Features List -->
+          <div class="lg:col-span-5 flex flex-col gap-0 border-t border-aura-border/40">
+            
+            <!-- Feature 01 -->
+            <div class="group relative flex gap-6 feature-item-reveal border-b border-aura-border/40 py-8 px-4 -mx-4 hover:bg-white/50 transition-colors duration-500 cursor-pointer">
+              <!-- Animated Bottom Line on Hover -->
+              <div class="absolute bottom-0 left-0 h-px w-0 bg-aura-ink group-hover:w-full transition-all duration-700 ease-out z-10"></div>
+              
+              <div class="w-10 h-10 shrink-0 rounded-full border border-aura-border flex items-center justify-center text-xs font-mono text-aura-inkMuted bg-white shadow-sm group-hover:bg-aura-ink group-hover:text-white group-hover:border-aura-ink transition-all duration-500">01</div>
+              <div class="relative w-full">
+                <h3 class="text-xl font-medium mb-2 text-aura-ink group-hover:-translate-y-1 transition-transform duration-300">Alumínio Aeroespacial</h3>
+                <p class="text-sm text-aura-inkMuted font-light leading-relaxed">
+                  Usinada a frio a partir de um bloco maciço de alumínio série 7000. Uma liga de engenharia extrema que garante leveza absoluta (apenas 24g) e durabilidade praticamente inquebrável.
+                </p>
+                <iconify-icon icon="solar:arrow-right-up-linear" class="absolute top-1 right-0 text-xl text-aura-border opacity-0 -translate-x-4 translate-y-4 group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0 transition-all duration-500"></iconify-icon>
+              </div>
+            </div>
+
+            <!-- Feature 02 -->
+            <div class="group relative flex gap-6 feature-item-reveal border-b border-aura-border/40 py-8 px-4 -mx-4 hover:bg-white/50 transition-colors duration-500 cursor-pointer">
+              <div class="absolute bottom-0 left-0 h-px w-0 bg-aura-ink group-hover:w-full transition-all duration-700 ease-out z-10"></div>
+              
+              <div class="w-10 h-10 shrink-0 rounded-full border border-aura-border flex items-center justify-center text-xs font-mono text-aura-inkMuted bg-white shadow-sm group-hover:bg-aura-ink group-hover:text-white group-hover:border-aura-ink transition-all duration-500">02</div>
+              <div class="relative w-full">
+                <h3 class="text-xl font-medium mb-2 text-aura-ink group-hover:-translate-y-1 transition-transform duration-300">Tinta Nano-Pigmentada</h3>
+                <p class="text-sm text-aura-inkMuted font-light leading-relaxed">
+                  Sistema de fluxo reativo de nanotecnologia. A tinta responde diretamente à pressão e temperatura, garantindo pretos incrivelmente profundos e uma secagem instantânea em 2 milissegundos.
+                </p>
+                <iconify-icon icon="solar:arrow-right-up-linear" class="absolute top-1 right-0 text-xl text-aura-border opacity-0 -translate-x-4 translate-y-4 group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0 transition-all duration-500"></iconify-icon>
+              </div>
+            </div>
+
+            <!-- Feature 03 -->
+            <div class="group relative flex gap-6 feature-item-reveal border-b border-aura-border/40 py-8 px-4 -mx-4 hover:bg-white/50 transition-colors duration-500 cursor-pointer">
+              <div class="absolute bottom-0 left-0 h-px w-0 bg-aura-ink group-hover:w-full transition-all duration-700 ease-out z-10"></div>
+              
+              <div class="w-10 h-10 shrink-0 rounded-full border border-aura-border flex items-center justify-center text-xs font-mono text-aura-inkMuted bg-white shadow-sm group-hover:bg-aura-ink group-hover:text-white group-hover:border-aura-ink transition-all duration-500">03</div>
+              <div class="relative w-full">
+                <h3 class="text-xl font-medium mb-2 text-aura-ink group-hover:-translate-y-1 transition-transform duration-300">Engenharia Suíça</h3>
+                <p class="text-sm text-aura-inkMuted font-light leading-relaxed">
+                  Centro de gravidade milimetricamente calibrado em laboratórios na Suíça. Sua estrutura anula a inércia, reduzindo a fadiga muscular da mão em 40% durante sessões intensas.
+                </p>
+                <iconify-icon icon="solar:arrow-right-up-linear" class="absolute top-1 right-0 text-xl text-aura-border opacity-0 -translate-x-4 translate-y-4 group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0 transition-all duration-500"></iconify-icon>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- SECTION 3: BENTO GRID (ECOSSISTEMA & PERFORMANCE) -->
+    <!-- ========================================================================= -->
+    <section id="ecosystem-section" class="relative bg-aura-bg text-aura-ink py-32 md:py-48 overflow-hidden z-20 border-t border-aura-border/40">
+      
+      <!-- Glow Atmosférico de Fundo -->
+      <div class="absolute top-0 left-1/2 w-[800px] h-[800px] bg-white rounded-full blur-[120px] pointer-events-none -translate-x-1/2 -translate-y-1/2"></div>
+      
+      <div class="absolute inset-0 bg-grid opacity-30 pointer-events-none"></div>
+
+      <!-- Texto Gigante Fundo (Marca D'água) -->
+      <div class="absolute top-32 left-0 right-0 flex justify-center pointer-events-none select-none opacity-20 overflow-hidden">
+        <span class="font-black tracking-tighter text-outline-ghost" style="font-size: clamp(6rem, 15vw, 15rem); white-space: nowrap; -webkit-text-stroke: 2px #D8D8D2;">PERFORMANCE</span>
+      </div>
+
+      <div class="max-w-[1440px] mx-auto px-6 md:px-10 lg:px-14 relative z-10">
+        
+        <!-- Section Header -->
+        <div class="mb-16 md:mb-24 text-center max-w-2xl mx-auto bento-header-reveal">
+          <span class="badge badge-outline badge-dot mb-6 bg-white/50 backdrop-blur-md">Ecossistema Digital</span>
+          <h2 class="text-4xl md:text-5xl font-semibold tracking-tighter mb-6 leading-tight text-aura-ink">
+            O limite entre o físico e o<br><span class="text-outline">digital desaparece.</span>
+          </h2>
+        </div>
+
+        <!-- BENTO GRID LAYOUT -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 auto-rows-min">
+
+          <!-- Card 1: Bateria (Grande / Esquerda) -->
+          <div class="md:col-span-7 lg:col-span-8 bg-white border border-aura-border rounded-xl p-10 md:p-14 relative overflow-hidden group hover:-translate-y-1 hover:shadow-[0_24px_64px_rgba(0,0,0,0.08)] transition-all duration-500 bento-card flex flex-col justify-end min-h-[420px] cursor-pointer">
+            
+            <!-- Graphic: Circular Battery SVG Animado -->
+            <div class="absolute top-10 right-10 md:top-14 md:right-14 flex items-center justify-center">
+              <svg width="140" height="140" viewBox="0 0 120 120" class="-rotate-90">
+                <!-- Fundo do anel -->
+                <circle cx="60" cy="60" r="54" fill="none" stroke="var(--color-border)" stroke-width="2"/>
+                <!-- Preenchimento animado do anel no hover -->
+                <circle cx="60" cy="60" r="54" fill="none" stroke="#2D6A4F" stroke-width="4" stroke-dasharray="339" stroke-dashoffset="339" class="group-hover:stroke-dashoffset-[80] transition-all duration-[1.5s] ease-out"/>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <iconify-icon icon="solar:bolt-bold-duotone" class="text-3xl text-aura-inkMuted group-hover:text-[#2D6A4F] transition-colors duration-700"></iconify-icon>
+              </div>
+            </div>
+
+            <div class="relative z-10 max-w-sm">
+              <h3 class="text-3xl font-medium mb-4 text-aura-ink">Carga Cinética Infinita</h3>
+              <p class="text-sm text-aura-inkMuted leading-relaxed mb-8">
+                Equipada com micro-geradores que recuperam energia do próprio atrito da ponta com o papel. Apenas 15 minutos de escrita geram 30 dias de bateria ininterrupta.
+              </p>
+              <button class="text-xs font-mono tracking-widest uppercase border-b border-aura-border pb-1 hover:border-aura-ink transition-colors flex items-center gap-2 group/btn text-aura-ink">
+                Métricas de Consumo
+                <iconify-icon icon="solar:arrow-right-linear" class="group-hover/btn:translate-x-1 transition-transform"></iconify-icon>
+              </button>
+            </div>
+          </div>
+
+          <!-- Card 2: Conexão (Pequeno / Direita Topo) -->
+          <div class="md:col-span-5 lg:col-span-4 bg-white border border-aura-border rounded-xl p-10 relative overflow-hidden group hover:-translate-y-1 hover:shadow-[0_24px_64px_rgba(0,0,0,0.08)] transition-all duration-500 bento-card cursor-pointer">
+            <iconify-icon icon="solar:radar-bold-duotone" class="text-4xl text-aura-inkMuted mb-8 group-hover:scale-110 group-hover:text-aura-ink transition-all duration-500"></iconify-icon>
+            <h3 class="text-xl font-medium mb-3 text-aura-ink">UWB 6.0 Spectrum</h3>
+            <p class="text-sm text-aura-inkMuted leading-relaxed">
+              Ultra-Wideband nativo. Sincronização direta com seus devices numa latência indetectável de 0.01ms.
+            </p>
+
+            <!-- Radar Ping Effect -->
+            <div class="absolute top-10 right-10 flex h-3 w-3">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-aura-ink opacity-40"></span>
+              <span class="relative inline-flex rounded-full h-3 w-3 bg-aura-ink"></span>
+            </div>
+          </div>
+
+          <!-- Card 3: Pontas Intercambiáveis (Pequeno / Esquerda Baixo) -->
+          <div class="md:col-span-5 lg:col-span-4 bg-white border border-aura-border rounded-xl p-10 relative overflow-hidden group hover:-translate-y-1 hover:shadow-[0_24px_64px_rgba(0,0,0,0.08)] transition-all duration-500 bento-card cursor-pointer">
+            <iconify-icon icon="solar:pen-bold-duotone" class="text-4xl text-aura-inkMuted mb-8 group-hover:-rotate-12 group-hover:text-aura-ink transition-all duration-500"></iconify-icon>
+            <h3 class="text-xl font-medium mb-3 text-aura-ink">Titanium Nibs</h3>
+            <p class="text-sm text-aura-inkMuted leading-relaxed">
+              Sistema magnético *Snap&Go*. Troque instantaneamente a ponta entre esferográfica, pincel e grafite HD.
+            </p>
+          </div>
+
+          <!-- Card 4: Nuvem/Sync (Largo / Direita Baixo) -->
+          <div class="md:col-span-7 lg:col-span-8 bg-white border border-aura-border rounded-xl p-10 flex flex-col md:flex-row items-center justify-between relative overflow-hidden group hover:-translate-y-1 hover:shadow-[0_24px_64px_rgba(0,0,0,0.08)] transition-all duration-500 bento-card gap-8 cursor-pointer">
+            
+            <div class="relative z-10 max-w-sm">
+              <h3 class="text-2xl font-medium mb-3 text-aura-ink">Aura Cloud Sync™</h3>
+              <p class="text-sm text-aura-inkMuted leading-relaxed">
+                Backup quântico. Seus traços são vetorizados e criptografados localmente (AES-256) antes mesmo de tocarem a nuvem.
+              </p>
+            </div>
+            
+            <!-- Animated Progress Bar Interface -->
+            <div class="w-full md:w-56 bg-aura-bg p-5 rounded-xl border border-aura-border">
+              <div class="flex justify-between text-[10px] font-mono text-aura-inkMuted mb-3">
+                <span>Uploading vectors...</span>
+                <span class="text-aura-ink group-hover:text-[#2D6A4F] transition-colors duration-500">100%</span>
+              </div>
+              <div class="h-1 w-full bg-aura-border rounded-full overflow-hidden">
+                <div class="h-full bg-aura-ink w-0 group-hover:w-full transition-all duration-[2s] ease-out"></div>
+              </div>
+            </div>
+            
+          </div>
+
+        </div>
+      </div>
+    <!-- ========================================================================= -->
+    <!-- SECTION 4: CALL TO ACTION (CTA) COM VÍDEO E GLOW -->
+    <!-- ========================================================================= -->
+    <section id="cta-section" class="relative bg-aura-ink text-aura-bg min-h-screen flex items-center justify-center overflow-hidden z-20 py-24">
+      
+      <!-- Vídeo de Fundo em Loop -->
+      <div class="absolute inset-0 z-0">
+        <video autoplay loop muted playsinline class="w-full h-full object-cover opacity-40 scale-105 pointer-events-none">
+          <source src="assets/videos/Video2.mp4?v=opt7" type="video/mp4">
+        </video>
+        <!-- Overlay escuro para garantir legibilidade mantendo a identidade Dark -->
+        <div class="absolute inset-0 bg-aura-ink/70 pointer-events-none"></div>
+      </div>
+
+      <!-- O Efeito de Glow Exato do index.html -->
+      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] md:w-[900px] md:h-[900px] bg-white opacity-20 rounded-full blur-[120px] pointer-events-none z-0"></div>
+
+      <!-- Box de Destaque Glassmorphism (Ajustado ao Design System) -->
+      <div class="max-w-[1000px] w-full mx-6 md:mx-10 relative z-10 p-10 md:p-16 rounded-[2rem] border border-white/20 bg-aura-ink/60 backdrop-blur-2xl shadow-[0_24px_64px_rgba(0,0,0,0.4)] text-center cta-box-reveal">
+        
+        <!-- Pre-Header Badges -->
+        <div class="flex justify-center gap-3 mb-8">
+          <span class="badge badge-solid" style="background:#fff; color:#1c1c1c;">Masterpiece</span>
+          <span class="badge badge-glass badge-dot">EDIÇÃO LIMITADA</span>
+        </div>
+
+        <!-- Main Headline -->
+        <h2 class="text-4xl md:text-6xl lg:text-7xl font-semibold tracking-tighter mb-6 text-white leading-tight">
+          A primeira ferramenta que acompanha<br>
+          <span class="text-outline-ghost" style="-webkit-text-stroke: 1.5px rgba(255,255,255,0.5);">a velocidade da sua mente.</span>
+        </h2>
+
+        <!-- Description -->
+        <p class="text-base md:text-xl text-white/70 font-light leading-relaxed max-w-2xl mx-auto mb-12">
+          Transforme intenção em realidade com latência zero. A Aura Pen Pro não é apenas uma caneta, é a extensão definitiva do seu sistema nervoso central.
+        </p>
+
+        <!-- Pricing & Buttons -->
+        <div class="flex flex-col md:flex-row items-center justify-between gap-8 border-t border-white/10 pt-10">
+          
+          <!-- Price Tag -->
+          <div class="text-left flex flex-col">
+            <span class="text-xs font-mono tracking-widest uppercase text-white/50 mb-1 block">Investimento Inicial</span>
+            <div class="flex items-start gap-1">
+              <span class="text-xl text-white/90 font-medium mt-1">R$</span>
+              <span class="text-5xl font-semibold text-white tracking-tighter">1.499</span>
+            </div>
+            <span class="text-[10px] font-mono uppercase text-white/40 mt-1 block">ou 12x de R$ 124,91 s/ juros</span>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col sm:flex-row items-center gap-4 w-full md:w-auto">
+            <button class="btn-outline border-white/30 text-white hover:bg-white hover:text-aura-ink transition-all duration-400">
+              Ver Especificações
+            </button>
+            <button class="btn-primary bg-white text-aura-ink hover:bg-aura-bg/90 shadow-[0_0_30px_rgba(255,255,255,0.2)] hover:shadow-[0_0_50px_rgba(255,255,255,0.4)]">
+              Reservar Agora
+              <iconify-icon icon="solar:arrow-right-linear" class="text-lg"></iconify-icon>
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Scripts -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
-  <!-- SplitType for elegant text animations -->
-  <script src="https://unpkg.com/split-type"></script>
 
   <script>
-    // 1. Initialize Icons
-    lucide.createIcons();
-
-    // 2. Initialize Smooth Scrolling
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smooth: true,
-      direction: 'vertical',
-      gestureDirection: 'vertical',
-    });
-
-    function raf(time) {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
-    }
-    requestAnimationFrame(raf);
-
-    // 3. Setup GSAP & Animations
-    gsap.registerPlugin(ScrollTrigger);
-
     document.addEventListener("DOMContentLoaded", () => {
       
-      const tl = gsap.timeline({ delay: 0.1 });
+      // =========================================================
+      // 1. SCROLL TOTALMENTE NATIVO E LIVRE
+      // =========================================================
+      // O Lenis foi EXTERMINADO de vez. Ele cria uma camada de JavaScript 
+      // entre o seu mouse e a tela. Em muitos computadores isso gera um 
+      // Input Lag bizarro e stuttering. A rolagem agora é 100% nativa do seu Windows.
 
-      // Animate Header
-      tl.from(".nav-item", {
-        y: -15,
+      // =========================================================
+      // 2. REVEALS INICIAIS
+      // =========================================================
+      setTimeout(() => {
+        document.querySelectorAll(".text-reveal-wrapper").forEach(el => {
+          el.parentElement.classList.add("reveal-active");
+        });
+        document.querySelectorAll(".reveal").forEach(el => {
+          el.classList.add("active");
+        });
+      }, 150);
+
+      // =========================================================
+      // 3. ANIMAÇÕES DE SAÍDA (TEXTOS)
+      // =========================================================
+      gsap.registerPlugin(ScrollTrigger);
+
+      gsap.to("#hero-text-block", {
+        scrollTrigger: {
+          trigger: "#hero-scroll",
+          start: "top top",
+          end: "30% top",
+          scrub: true
+        },
+        y: -50,
         opacity: 0,
-        duration: 0.8,
-        stagger: 0.1,
-        ease: "power3.out"
-      }, 0);
+        ease: "power2.out"
+      });
 
-      // Animate Main Title with SplitType
-      const title = new SplitType('.hero-title', { types: 'chars' });
-      tl.from(title.chars, {
-        y: 40,
+      gsap.to("#hero-metrics-block", {
+        scrollTrigger: {
+          trigger: "#hero-scroll",
+          start: "top top",
+          end: "30% top",
+          scrub: true
+        },
+        x: 50,
         opacity: 0,
-        rotateX: -90,
-        duration: 1.2,
-        stagger: 0.02,
-        ease: "power4.out"
-      }, 0.2);
+        ease: "power2.out"
+      });
 
-      // Animate Descriptions & HUD Elements
-      tl.from(".hero-desc, .hud-element", {
-        y: 20,
-        opacity: 0,
-        duration: 1,
-        stagger: 0.1,
-        ease: "power3.out"
-      }, 0.6);
-
-      // Animate Buttons
-      tl.from(".btn-anim", {
-        y: 20,
-        opacity: 0,
-        duration: 0.8,
-        stagger: 0.1,
-        ease: "power3.out"
-      }, 0.8);
-
-      // 4. Video Scrubbing Logic
-      const video = document.getElementById("product-video");
-      const loader = document.getElementById("video-loader");
-      const fallback = document.getElementById("video-fallback");
-      const progressBar = document.getElementById("scroll-progress-bar");
-      const progressBarMobile = document.getElementById("scroll-progress-bar-mobile");
+      // =========================================================
+      // 4. O PADRÃO OURO DE SCRUB DE VÍDEO (OFICIAL GSAP)
+      // =========================================================
+      const video = document.getElementById('hero-video');
+      const loader = document.getElementById('video-loader');
+      const progressBar = document.getElementById('scroll-progress');
       
-      let videoLoaded = false;
-      let scrollProgress = 0;
+      // O vídeo precisa estar forçadamente pausado para o scrub manual funcionar
+      video.pause();
 
-      // Track scroll progress
-      ScrollTrigger.create({
-        trigger: ".hero-container",
-        start: "top top",
-        end: "bottom bottom",
-        onUpdate: (self) => {
-          scrollProgress = self.progress;
-          // Update HUD progress indicators
-          if (progressBar) progressBar.style.width = `${scrollProgress * 100}%`;
-          if (progressBarMobile) progressBarMobile.style.height = `${scrollProgress * 100}%`;
+      function initVideoScrub() {
+        loader.style.opacity = '0';
+        setTimeout(() => loader.style.display = 'none', 700);
+
+        // Barra de progresso lateral
+        ScrollTrigger.create({
+          trigger: "#hero-scroll",
+          start: "top top",
+          end: "bottom bottom",
+          scrub: true,
+          onUpdate: (self) => {
+            if (progressBar) progressBar.style.height = (self.progress * 100) + "%";
+          }
+        });
+
+        // =========================================================
+        // A MÁGICA: SCRUB DE GSAP COM INTERPOLAÇÃO DE 1.5 SEGUNDOS
+        // =========================================================
+        // Como o scroll agora é nativo (e dá os "pulos" naturais da roda do mouse),
+        // nós usamos um Scrub Numérico de 1.5. 
+        // Isso significa que quando o seu mouse der um "pulo", o vídeo não vai pular.
+        // Ele vai deslizar super suavemente até a nova posição durante 1 segundo e meio.
+        // É isso que cria a famosa "Fluidez Cinematográfica" pesada sem matar o PC.
+        let tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: "#hero-scroll",
+            start: "top top",
+            end: "bottom bottom",
+            scrub: 1.5 // A MÁGICA ESTÁ AQUI
+          }
+        });
+
+        const safeDuration = (video.duration && !isNaN(video.duration)) ? video.duration : 10;
+
+        tl.fromTo(video, 
+          { currentTime: 0 }, 
+          { currentTime: safeDuration, ease: "none" }
+        );
+      }
+
+      // Gatilhos de carregamento do vídeo
+      let videoInitialized = false;
+      
+      function runInit() {
+        if(videoInitialized) return;
+        videoInitialized = true;
+        initVideoScrub();
+      }
+
+      if (video.readyState >= 2) {
+        runInit();
+      } else {
+        video.addEventListener('loadedmetadata', runInit);
+        video.addEventListener('canplay', runInit);
+        
+        // Failsafe absoluto de 2.5s para forçar exibição
+        setTimeout(runInit, 2500); 
+      }
+
+      // =========================================================
+      // 5. HUD NUMBERS (OTIMIZADO)
+      // =========================================================
+      const hudNumbers = document.querySelectorAll('.hud-random');
+      if (hudNumbers.length > 0) {
+        setInterval(() => {
+          if (window.scrollY < window.innerHeight) {
+            hudNumbers.forEach(el => {
+              el.innerText = (99 + Math.random() * 0.99).toFixed(2);
+            });
+          }
+        }, 500);
+      }
+
+      // =========================================================
+      // 6. ANIMAÇÕES DA SEGUNDA DOBRA (TECH SPECS)
+      // =========================================================
+      const techTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: "#tech-section",
+          start: "top 70%", 
+          toggleActions: "play none none reverse" 
         }
       });
 
-      // Handle video load success
-      video.addEventListener("loadedmetadata", () => {
-        videoLoaded = true;
-        loader.classList.add("loaded");
-        video.classList.remove("opacity-0");
-        video.classList.add("opacity-100");
-        video.pause();
-      });
+      techTl.fromTo(".tech-header-reveal", 
+        { y: 50, opacity: 0 }, 
+        { y: 0, opacity: 1, duration: 1, ease: "power3.out" }
+      )
+      .fromTo(".tech-visual-reveal",
+        { x: -50, opacity: 0, scale: 0.95 },
+        { x: 0, opacity: 1, scale: 1, duration: 1.2, ease: "power3.out" },
+        "-=0.6" 
+      )
+      .fromTo(".feature-item-reveal",
+        { x: 50, opacity: 0 },
+        { x: 0, opacity: 1, duration: 0.8, stagger: 0.2, ease: "power3.out" },
+        "-=0.8" 
+      );
 
-      // Handle video load error
-      video.addEventListener("error", () => {
-        loader.classList.add("loaded");
-        fallback.classList.remove("hidden");
-        fallback.classList.add("flex");
-        video.style.display = "none";
-      });
-
-      // Fallback if metadata is already available before listener attaches
-      if (video.readyState >= 1) {
-        videoLoaded = true;
-        loader.classList.add("loaded");
-        video.classList.remove("opacity-0");
-        video.classList.add("opacity-100");
-      }
-
-      // Render loop for smooth video scrubbing via requestAnimationFrame
-      function renderVideo() {
-        if (videoLoaded && video.duration) {
-          let targetTime = scrollProgress * video.duration;
-          // Smooth interpolation towards target time to prevent jank
-          video.currentTime += (targetTime - video.currentTime) * 0.08;
+      // =========================================================
+      // 7. ANIMAÇÕES DA TERCEIRA DOBRA (BENTO GRID ECOSISTEMA)
+      // =========================================================
+      const bentoTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: "#ecosystem-section",
+          start: "top 75%", 
+          toggleActions: "play none none reverse" 
         }
-        requestAnimationFrame(renderVideo);
-      }
-      requestAnimationFrame(renderVideo);
-
-      // 5. Parallax & Fade Effects on Scroll
-      // Fade out text slightly to bring focus to the video as user scrolls
-      gsap.to(".hero-text-block", {
-        scrollTrigger: {
-          trigger: ".hero-container",
-          start: "top top",
-          end: "40% top",
-          scrub: true
-        },
-        opacity: 0.15,
-        y: -40,
-        ease: "none"
       });
+
+      bentoTl.fromTo(".bento-header-reveal",
+        { y: 40, opacity: 0, scale: 0.98 },
+        { y: 0, opacity: 1, scale: 1, duration: 1, ease: "power3.out" }
+      )
+      .fromTo(".bento-card",
+        { y: 60, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.8, stagger: 0.15, ease: "back.out(1.2, 0.9)" }, // ease elástico do design system
+        "-=0.6"
+      );
+
+      // =========================================================
+      // 8. ANIMAÇÕES DA QUARTA DOBRA (CTA FINAL)
+      // =========================================================
+      const ctaTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: "#cta-section",
+          start: "top 75%", 
+          toggleActions: "play none none reverse" 
+        }
+      });
+
+      ctaTl.fromTo(".cta-box-reveal",
+        { y: 80, opacity: 0, scale: 0.95 },
+        { y: 0, opacity: 1, scale: 1, duration: 1.2, ease: "power4.out" }
+      );
       
-      // Subtle parallax on the background glow
-      gsap.to(".bg-white.rounded-full", {
-        scrollTrigger: {
-          trigger: ".hero-container",
-          start: "top top",
-          end: "bottom top",
-          scrub: true
-        },
-        y: 200,
-        scale: 1.1,
-        ease: "none"
-      });
-
     });
   </script>
 </body>

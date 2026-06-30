@@ -62,7 +62,7 @@
       color: transparent; 
     }
 
-    /* Reveal Animations (Blur & Fade In) */
+    /* Reveal Animations with Blur (Requested) */
     .text-reveal-wrapper { 
       overflow: hidden; 
       display: inline-block; 
@@ -71,26 +71,26 @@
     .text-reveal-content { 
       transform: translateY(110%); 
       opacity: 0; 
-      filter: blur(10px);
+      filter: blur(12px);
       transition: transform 1.2s var(--ease-out), opacity 1.2s ease, filter 1.2s ease; 
       display: block; 
     }
     .reveal-active .text-reveal-content { 
       transform: translateY(0); 
       opacity: 1; 
-      filter: blur(0px);
+      filter: blur(0);
     }
 
     .reveal { 
       opacity: 0; 
-      filter: blur(10px);
       transform: translateY(2rem); 
-      transition: all 1.2s var(--ease-out); 
+      filter: blur(12px);
+      transition: all 1s var(--ease-out); 
     }
     .reveal.active { 
       opacity: 1; 
-      filter: blur(0px);
       transform: translateY(0); 
+      filter: blur(0);
     }
 
     .delay-100 { transition-delay: 0.1s; }
@@ -107,11 +107,11 @@
       overflow: hidden; 
       background: #1C1C1C; 
       color: #fff; 
-      padding: 0.75rem 1.75rem; 
+      padding: 0.875rem 2rem; /* Mais gordinho */
       font-size: 0.875rem; 
       font-weight: 500; 
       letter-spacing: 0.02em; 
-      border-radius: 0.375rem; 
+      border-radius: 999px; /* Arredondado igual ao design system */
       border: none; 
       display: inline-flex; 
       align-items: center; 
@@ -149,7 +149,7 @@
       background: transparent; 
       border: 1.5px solid #1C1C1C; 
       color: #1C1C1C; 
-      padding: 0.75rem 1.75rem; 
+      padding: 0.875rem 2rem; /* Mais gordinho, alinhado com o primary */
       font-size: 0.875rem; 
       font-weight: 500; 
       letter-spacing: 0.05em; 
@@ -268,26 +268,27 @@
 
   <main>
     <!-- Hero Scroll Scrub Section -->
-    <section id="hero-scroll" class="relative h-[400vh] bg-white">
+    <section id="hero-scroll" class="relative h-[400vh] bg-aura-bg">
       
       <!-- Sticky Content Wrapper -->
       <div class="sticky top-0 h-screen w-full overflow-hidden flex items-center pt-16 md:pt-0">
         
-        <!-- Fullscreen Video Background (Hardware Accelerated) -->
-        <div class="absolute inset-0 w-full h-full z-0 bg-white flex items-center justify-center" style="will-change: transform; transform: translateZ(0);">
-          <!-- mix-blend-darken REMOVIDO: Era o grande causador de lag na GPU! -->
-          <video id="hero-video" class="w-full h-full object-contain" muted playsinline preload="auto" disablePictureInPicture decoding="async" style="will-change: transform; transform: translateZ(0);">
-            <source src="assets/raw_files/video2.mp4" type="video/mp4">
+          <!-- Fullscreen Video Background (Hardware Accelerated) -->
+        <div class="absolute inset-0 w-full h-full z-0 bg-aura-bg flex items-center justify-center overflow-hidden pointer-events-none" style="will-change: transform; transform: translateZ(0);">
+          <!-- Usamos object-cover para preencher a tela inteira. Sem o mix-blend-darken que destruía a performance da Placa de Vídeo. -->
+          <video id="hero-video" class="w-full h-full object-cover object-top" muted playsinline preload="auto" disablePictureInPicture decoding="async" style="will-change: transform; transform: translateZ(0);">
+            <!-- Cache buster (?v=opt) adicionado para forçar o navegador a pegar o arquivo novo do HandBrake -->
+            <source src="assets/raw_files/Video2.mp4?v=opt2" type="video/mp4">
             Seu navegador não suporta a tag de vídeo.
           </video>
           
           <!-- Gradient Overlay for Contrast & Readability -->
-          <!-- Gradientes ajustados para branco, garantindo legibilidade e matching com o fundo -->
-          <div class="absolute inset-0 bg-gradient-to-r from-white via-white/20 to-white/80 pointer-events-none" style="will-change: transform; transform: translateZ(0);"></div>
-          <div class="absolute inset-0 bg-gradient-to-t from-white/90 via-transparent to-white/40 pointer-events-none" style="will-change: transform; transform: translateZ(0);"></div>
+          <!-- Isolando em camadas da GPU (translateZ) para evitar repaint contínuo e lag -->
+          <div class="absolute inset-0 bg-gradient-to-r from-aura-bg via-aura-bg/20 to-aura-bg pointer-events-none" style="will-change: transform; transform: translateZ(0);"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-aura-bg via-transparent to-aura-bg pointer-events-none" style="will-change: transform; transform: translateZ(0);"></div>
           
           <!-- Loader -->
-          <div id="video-loader" class="absolute inset-0 bg-white flex items-center justify-center z-20 transition-opacity duration-700">
+          <div id="video-loader" class="absolute inset-0 bg-aura-bg flex items-center justify-center z-20 transition-opacity duration-700">
             <div class="flex flex-col items-center gap-4">
               <div class="loader-spin"></div>
               <span class="text-[10px] font-mono tracking-widest text-aura-inkMuted uppercase">Carregando Mídia...</span>
@@ -300,10 +301,10 @@
         <div class="absolute inset-0 bg-grid opacity-20 pointer-events-none z-10" style="will-change: transform; transform: translateZ(0);"></div>
 
         <!-- Main Grid Layout (Foreground) -->
-        <div class="w-full max-w-[1440px] mx-auto px-6 md:px-10 lg:px-14 grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 relative z-20 h-full pointer-events-none">
+        <div class="w-full max-w-[1440px] mx-auto px-6 md:px-10 lg:px-14 grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 relative z-20 h-full pointer-events-none pt-24 md:pt-32">
           
           <!-- Left Content: Typography & CTAs -->
-          <div class="col-span-1 md:col-span-8 lg:col-span-6 flex flex-col justify-center h-full pb-20 md:pb-0 pointer-events-auto">
+          <div id="hero-text-block" class="col-span-1 md:col-span-8 lg:col-span-6 flex flex-col justify-center h-full pb-32 md:pb-0 pointer-events-auto">
             
             <div class="flex items-center gap-4 mb-6 reveal">
               <span class="badge badge-outline badge-dot bg-aura-bg/50 backdrop-blur-sm">Premium Edition</span>
@@ -340,7 +341,7 @@
           </div>
 
           <!-- Far Right: Technical Metrics -->
-          <div class="hidden lg:flex lg:col-span-6 flex-col justify-center items-end relative h-full pointer-events-auto">
+          <div id="hero-metrics-block" class="hidden lg:flex lg:col-span-6 flex-col justify-center items-end relative h-full pointer-events-auto">
             
             <!-- Scroll Progress Track -->
             <div class="absolute top-[20%] right-0 w-px h-[60vh] bg-aura-ink/10 overflow-hidden">
@@ -400,11 +401,7 @@
       }
       requestAnimationFrame(raf);
 
-        // 2. Initial UI Reveals & Scroll Fade Out
-      // Selecionamos todos os elementos que queremos animar
-      const uiElements = document.querySelectorAll(".reveal, .text-reveal-wrapper, header, .hud-random");
-      
-      // Animação de entrada inicial
+      // 2. Initial UI Reveals
       setTimeout(() => {
         document.querySelectorAll(".text-reveal-wrapper").forEach(el => {
           el.parentElement.classList.add("reveal-active");
@@ -414,32 +411,40 @@
         });
       }, 150);
 
-      // Animação de fade out/blur out no scroll
-      gsap.registerPlugin(ScrollTrigger);
-      
-      // Pegamos o container do Hero UI (Foreground) para sumir conforme rolamos
-      const heroUI = document.querySelector(".pointer-events-none > .pointer-events-auto").parentElement;
-      const header = document.querySelector("header");
-
-      gsap.to([heroUI, header], {
-        opacity: 0,
-        filter: "blur(10px)",
-        y: -50,
-        ease: "power2.inOut",
-        scrollTrigger: {
-          trigger: "#hero-scroll",
-          start: "top top", // Quando o scroll começa
-          end: "30% top", // Quando chegar a 30% da altura do hero
-          scrub: true, // Suave atrelado ao scroll
-        }
-      });
-
       // 3. GSAP Video Scrub - Desempenho Nativo Máximo
+      gsap.registerPlugin(ScrollTrigger);
 
       const video = document.getElementById('hero-video');
       const loader = document.getElementById('video-loader');
       const progressBar = document.getElementById('scroll-progress');
       let videoReady = false;
+
+        // Exit animations for text and metrics on scroll down
+      gsap.to("#hero-text-block", {
+        scrollTrigger: {
+          trigger: "#hero-scroll",
+          start: "top top",
+          end: "30% top",
+          scrub: true
+        },
+        y: -50,
+        opacity: 0,
+        filter: "blur(12px)",
+        ease: "power2.out"
+      });
+
+      gsap.to("#hero-metrics-block", {
+        scrollTrigger: {
+          trigger: "#hero-scroll",
+          start: "top top",
+          end: "30% top",
+          scrub: true
+        },
+        x: 50,
+        opacity: 0,
+        filter: "blur(12px)",
+        ease: "power2.out"
+      });
 
       function initVideoScrub() {
         if(videoReady || !video.duration) return;
@@ -448,26 +453,21 @@
         loader.style.opacity = '0';
         setTimeout(() => loader.style.display = 'none', 700);
 
-        // A melhor forma de fazer scrub em um `<video>` na web sem transformá-lo
-        // em imagens é deixar que o próprio Tween do GSAP controle a propriedade `currentTime`.
-        let isUpdating = false;
-
+        // O ScrollTrigger já recebe o scroll suavizado pelo Lenis. 
+        // Atualizar o currentTime diretamente no onUpdate é a forma mais leve e rápida possível,
+        // eliminando o "duplo delay" que deixava pesado.
         ScrollTrigger.create({
           trigger: "#hero-scroll",
           start: "top top",
           end: "bottom bottom",
-          scrub: true, // True = update imediato, pois o Lenis já entrega um valor suave
+          scrub: true,
           onUpdate: (self) => {
-            if (progressBar) progressBar.style.height = (self.progress * 100) + "%";
-            
-            // Controle de Frame para evitar congestionar o Decoder do navegador
-            if (!isUpdating) {
-              isUpdating = true;
-              requestAnimationFrame(() => {
-                video.currentTime = self.progress * video.duration;
-                isUpdating = false;
-              });
+            // Atualiza o vídeo diretamente (sincronia perfeita com o mouse)
+            if (video.duration) {
+              video.currentTime = self.progress * video.duration;
             }
+            // Barrinha
+            if (progressBar) progressBar.style.height = (self.progress * 100) + "%";
           }
         });
       }
